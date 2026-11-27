@@ -47,6 +47,18 @@ fn paste_with_delay(
 
     write_clipboard(text, app_handle)?;
 
+    // A clipboard manager (or Windows Clipboard History) can hold the
+    // clipboard open or overwrite it, so the write may not have landed.
+    // Ctrl+V would then paste whatever was there before. Verify, retry, and
+    // fall back to typing the text rather than pasting stale content.
+    #[cfg(target_os = "windows")]
+    if !clipboard_holds(text, app_handle) {
+        log::warn!("Clipboard write did not stick; typing the transcript instead");
+        return paste_direct(text, app_handle);
+    }
+    #[cfg(target_os = "windows")]
+    let our_seq = clipboard_sequence_number();
+
     #[cfg(target_os = "linux")]
     {
         let sleep_ms = if crate::utils::platform::is_wayland_session() {
@@ -82,11 +94,64 @@ fn paste_with_delay(
     paste_result?;
 
     if !app_settings.copy_to_clipboard {
+        // Ctrl+V is asynchronous: the target app reads the clipboard when it
+        // gets round to handling the keystroke. Busy Electron apps and
+        // browsers can take well over 100 ms, and if we restore before then
+        // they paste the user's previous clipboard instead of the transcript.
+        #[cfg(target_os = "windows")]
+        {
+            std::thread::sleep(std::time::Duration::from_millis(
+                WINDOWS_RESTORE_DELAY_MS,
+            ));
+            // Someone else wrote to the clipboard meanwhile (the user copied
+            // something, or a clipboard manager re-wrote it): leave it alone.
+            if clipboard_sequence_number() != our_seq {
+                log::debug!("Clipboard changed after paste; skipping restore");
+                return Ok(());
+            }
+        }
         snapshot
             .restore(app_handle)
             .map_err(|e| format!("Failed to restore clipboard: {}", e))?;
     }
     Ok(())
+}
+
+/// Extra time, on top of the 100 ms settle after Ctrl+V, before the previous
+/// clipboard is put back.
+#[cfg(target_os = "windows")]
+const WINDOWS_RESTORE_DELAY_MS: u64 = 600;
+
+#[cfg(target_os = "windows")]
+fn clipboard_sequence_number() -> u32 {
+    // SAFETY: no arguments, no preconditions; returns 0 if unavailable.
+    unsafe { windows_sys::Win32::System::DataExchange::GetClipboardSequenceNumber() }
+}
+
+/// True once the clipboard reads back as `text`, rewriting it if needed.
+#[cfg(target_os = "windows")]
+fn clipboard_holds(text: &str, app_handle: &tauri::AppHandle) -> bool {
+    if text.is_empty() {
+        return true;
+    }
+    let strip = |s: &str| s.replace('\r', "");
+    let want = strip(text);
+    let matches = || {
+        app_handle
+            .clipboard()
+            .read_text()
+            .map(|got| strip(&got) == want)
+            .unwrap_or(false)
+    };
+    for attempt in 0..5 {
+        if matches() {
+            return true;
+        }
+        log::debug!("Clipboard readback mismatch (attempt {})", attempt + 1);
+        std::thread::sleep(std::time::Duration::from_millis(40));
+        let _ = write_clipboard(text, app_handle);
+    }
+    matches()
 }
 
 pub(crate) fn write_clipboard(text: &str, app_handle: &tauri::AppHandle) -> Result<(), String> {
