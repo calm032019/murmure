@@ -13,6 +13,10 @@
 > To use your own AI server instead, click **Choose OpenAI-compatible** on that same screen and enter its address, API key and model.
 >
 > The AI model runs on your graphics card (4 GB of video memory recommended) or, more slowly, on your processor.
+>
+> ## Update (Windows)
+>
+> Already have Murmure installed? Download `Murmure_x64-update.exe` from [Releases](../../releases/latest) and run it. It's about 15 MB instead of 600 MB. It closes Murmure, replaces the app and reopens it. Your settings, dictionary and AI model are kept. Running the full `Murmure_x64-setup.exe` again works too.
 
 A privacy-first, open-source speech-to-text application that runs entirely on your machine, powered by a neural network via NVIDIA’s [Parakeet TDT 0.6B v3 model](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) for fast, local transcription. Murmure turns your voice into text with no internet connection and zero data collection, and supports 25 European languages.
 
