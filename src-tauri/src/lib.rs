@@ -489,6 +489,7 @@ pub fn run() {
             set_overlay_size,
             set_streaming_text_settings,
             get_recording_mode,
+            get_on_air,
             get_active_llm_prompt_name,
             consume_pending_mode_flash,
             consume_pending_result,

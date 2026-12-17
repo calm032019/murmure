@@ -11,6 +11,11 @@ pub fn get_recording_mode(app: AppHandle) -> String {
 }
 
 #[command]
+pub fn get_on_air() -> bool {
+    crate::audio::audio::is_on_air()
+}
+
+#[command]
 pub fn get_active_llm_prompt_name(app: AppHandle) -> Option<String> {
     crate::llm::active_prompt_name(&app)
 }

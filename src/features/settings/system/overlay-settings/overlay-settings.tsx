@@ -6,7 +6,7 @@ import { ClipboardCheck, Droplet, Eye, Maximize2, MoveHorizontal, Rows3, Ruler, 
 import { useOverlayState } from './hooks/use-overlay-state';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/select';
 import { useTranslation } from '@/i18n';
-import { LiquidVisualizer } from '@/overlay/liquid-visualizer/liquid-visualizer';
+import { OnAirSign } from '@/overlay/on-air-sign/on-air-sign';
 import { saveGlassStyle, useGlassStyle } from '@/components/hooks/use-glass-style';
 import clsx from 'clsx';
 import { VISUALIZER_CONFIG } from '@/overlay/visualizer-config';
@@ -45,11 +45,7 @@ export const OverlaySettings = () => {
                         {(() => {
                             const visualizer = (
                                 <div className={VISUALIZER_CONFIG[overlaySize].className}>
-                                    <LiquidVisualizer
-                                        level={0.12}
-                                        blobs={VISUALIZER_CONFIG[overlaySize].blobs}
-                                        glassStyle={glassStyle}
-                                    />
+                                    <OnAirSign lit level={0.12} />
                                 </div>
                             );
                             const streamingText = streamingPreview && (

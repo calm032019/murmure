@@ -4,7 +4,6 @@ import { StreamingText } from './streaming-text/streaming-text';
 import clsx from 'clsx';
 import { VISUALIZER_CONFIG } from './visualizer-config';
 import { useOverlayConfig } from './use-overlay-config';
-import { useRecordingMode } from './use-recording-mode';
 import { useOverlayError } from './use-overlay-error';
 import { useModeFlash } from './mode-flash/hooks/use-mode-flash';
 import { useLlmPromptFlash } from './mode-flash/hooks/use-llm-prompt-flash';
@@ -14,15 +13,14 @@ import { useOverlayInputRegion } from './use-overlay-input-region';
 import { useOverlayDrag } from './use-overlay-drag';
 import { useTransformProcessing } from './use-transform-processing';
 import { ResultPanel } from './result-panel/result-panel';
-import { LiquidVisualizer } from './liquid-visualizer/liquid-visualizer';
-import { useGlassStyle } from '@/components/hooks/use-glass-style';
+import { OnAirSign } from './on-air-sign/on-air-sign';
+import { useOnAir } from './on-air-sign/use-on-air';
 import { useResultPanel } from './result-panel/hooks/use-result-panel';
 
 export const Overlay = () => {
     const { overlaySize, overlayPosition, streamingTextSettings, resultPanelDurationSecs } = useOverlayConfig();
-    const glassStyle = useGlassStyle();
+    const onAir = useOnAir();
     const resultPanel = useResultPanel(resultPanelDurationSecs, overlayPosition !== undefined);
-    const recordingMode = useRecordingMode();
     const error = useOverlayError();
     const { frozenSegments, provisional, hasStreamingText } = useStreamingState();
     const { text: flashText, isFadingOut } = useModeFlash();
@@ -91,15 +89,10 @@ export const Overlay = () => {
                     {...dragHandlers}
                     className={clsx('cursor-grab', VISUALIZER_CONFIG[overlaySize].className)}
                 >
-                    <LiquidVisualizer
-                        blobs={VISUALIZER_CONFIG[overlaySize].blobs}
-                        glassStyle={glassStyle}
-                        colorScheme={isTransformProcessing ? 'llm' : recordingMode}
-                        isProcessing={isProcessing || isTransformProcessing}
-                    />
+                    <OnAirSign lit={onAir} isProcessing={isProcessing || isTransformProcessing} />
                 </div>
-                {/* Sized to the resting capsule so the button sits on its corner. */}
-                <div className="pointer-events-none absolute inset-x-0 top-1/4 bottom-1/4">
+                {/* Sized to the sign so the button sits on its corner. */}
+                <div className="pointer-events-none absolute inset-0">
                     <CancelButton size={overlaySize} />
                 </div>
             </div>

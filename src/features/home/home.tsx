@@ -1,5 +1,5 @@
-import { LiquidVisualizer } from '@/overlay/liquid-visualizer/liquid-visualizer';
-import { useGlassStyle } from '@/components/hooks/use-glass-style';
+import { OnAirSign } from '@/overlay/on-air-sign/on-air-sign';
+import { useOnAir } from '@/overlay/on-air-sign/use-on-air';
 import { useLLMState } from './audio-visualizer/hooks/use-llm-state';
 import { History } from './history/history';
 import { Page } from '@/components/page';
@@ -13,7 +13,7 @@ import { MicDisconnectedBanner } from './mic-disconnected-banner/mic-disconnecte
 
 export const Home = () => {
     const isWayland = useIsWayland();
-    const glassStyle = useGlassStyle();
+    const onAir = useOnAir();
     const { isProcessing } = useLLMState();
 
     return (
@@ -27,14 +27,11 @@ export const Home = () => {
             <div className="space-y-4">
                 <div className="space-y-2 flex flex-col items-center">
                     <div className="w-full rounded-2xl border border-surface-border bg-surface p-2 space-y-4 relative">
-                        <LiquidVisualizer
-                            className="h-44"
-                            blobs={9}
-                            resolution={0.5}
-                            thickness={0.5}
-                            glassStyle={glassStyle}
-                            isProcessing={isProcessing}
-                        />
+                        <div className="h-44 flex items-center justify-center">
+                            <div className="w-[300px] h-[115px]">
+                                <OnAirSign lit={onAir} isProcessing={isProcessing} />
+                            </div>
+                        </div>
                         <MicLabel />
                         <RecordLabel />
                     </div>

@@ -9,8 +9,23 @@ use crate::model::Model;
 use crate::overlay::overlay;
 use anyhow::Result;
 use log::{debug, error, info, warn};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter, Manager};
+
+// True only while the microphone is actually capturing. Drives the overlay's
+// ON AIR sign, which goes dark the moment you stop (before transcription).
+static ON_AIR: AtomicBool = AtomicBool::new(false);
+
+pub fn is_on_air() -> bool {
+    ON_AIR.load(Ordering::Relaxed)
+}
+
+fn set_on_air(app: &AppHandle, on: bool) {
+    if ON_AIR.swap(on, Ordering::Relaxed) != on {
+        let _ = app.emit("on-air", on);
+    }
+}
 
 pub fn record_audio(app: &AppHandle, mode: RecordingMode) {
     let state = app.state::<AudioState>();
@@ -46,6 +61,7 @@ fn internal_record_audio(app: &AppHandle, my_gen: u64) {
         Ok(sample_rate) => {
             debug!("Recording started");
             crate::overlay::tray::set_tray_recording(app);
+            set_on_air(app, true);
             crate::audio::streaming::start_streaming(app, &state, sample_rate);
         }
         Err(RecorderStartError::InitFailed) => {
@@ -138,6 +154,7 @@ fn notify_recording_error(app: &AppHandle) {
 
 pub fn stop_recording(app: &AppHandle) -> Option<std::path::PathBuf> {
     debug!("Stopping audio recording...");
+    set_on_air(app, false);
     let state = app.state::<AudioState>();
     state.invalidate_session();
     let my_gen = state.current_session();
@@ -285,6 +302,7 @@ pub fn cancel_recording(app: &AppHandle) {
 }
 
 fn reset_recording_state(app: &AppHandle) {
+    set_on_air(app, false);
     let state = app.state::<AudioState>();
     let _ = app.emit("mic-level", 0.0f32);
     state.set_recording_trigger(RecordingTrigger::Keyboard);

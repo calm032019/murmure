@@ -1,0 +1,95 @@
+/* Sized by its container: the face scales with the box via container units. */
+.on-air {
+    container-type: size;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    /* Container units only resolve inside the container, so the frame's own
+       radius is a percentage and the face is inset with cq units. */
+    border-radius: 3.5% / 9%;
+    background: linear-gradient(180deg, #2b2b2e 0%, #121214 55%, #050506 100%);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.18),
+        inset 0 -1px 0 rgb(0 0 0 / 0.8),
+        0 2px 6px rgb(0 0 0 / 0.55);
+    transition: box-shadow 160ms ease-out;
+}
+
+.on-air--lit {
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.22),
+        inset 0 -1px 0 rgb(0 0 0 / 0.8),
+        0 2px 6px rgb(0 0 0 / 0.55),
+        0 0 calc(10px + 18px * var(--on-air-glow)) rgb(255 214 150 / calc(0.25 + 0.35 * var(--on-air-glow)));
+}
+
+.on-air__panel {
+    position: absolute;
+    inset: 6cqh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 3cqh;
+    /* Off: an unlit, smoky diffuser. */
+    background: radial-gradient(ellipse at 50% 45%, #3a3530 0%, #24201d 70%, #1a1715 100%);
+    box-shadow: inset 0 0 6cqh rgb(0 0 0 / 0.7);
+    transition: background 160ms ease-out;
+}
+
+.on-air--lit .on-air__panel {
+    background: radial-gradient(ellipse at 50% 45%, #fffdf6 0%, #fff3dc 45%, #f6dfb4 80%, #e8c890 100%);
+    box-shadow: inset 0 0 8cqh rgb(160 110 40 / 0.35);
+}
+
+.on-air__text {
+    font-family: 'Bahnschrift Condensed', 'Bahnschrift', 'Impact', 'Arial Narrow', sans-serif;
+    font-stretch: condensed;
+    font-weight: 700;
+    font-size: 66cqh;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: #4a1d1b;
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.04);
+    transition: color 160ms ease-out, text-shadow 160ms ease-out;
+}
+
+.on-air--lit .on-air__text {
+    color: #e3161b;
+    text-shadow:
+        0 0 1px rgb(255 40 40 / 0.6),
+        0 0 calc(2px + 6px * var(--on-air-glow)) rgb(255 30 30 / 0.35);
+}
+
+/* Fluorescent tube striking: a couple of stutters, then steady. */
+.on-air--strike .on-air__panel,
+.on-air--strike .on-air__text {
+    animation: on-air-strike 380ms steps(1, end);
+}
+
+@keyframes on-air-strike {
+    0% { opacity: 0.35; }
+    18% { opacity: 1; }
+    30% { opacity: 0.5; }
+    46% { opacity: 1; }
+    58% { opacity: 0.8; }
+    70% { opacity: 1; }
+}
+
+.on-air--processing .on-air__text {
+    animation: on-air-processing 1.4s ease-in-out infinite;
+}
+
+@keyframes on-air-processing {
+    0%, 100% { color: #4a1d1b; }
+    50% { color: #7a2622; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .on-air--strike .on-air__panel,
+    .on-air--strike .on-air__text,
+    .on-air--processing .on-air__text {
+        animation: none;
+    }
+}
