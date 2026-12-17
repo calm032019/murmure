@@ -88,5 +88,15 @@ Section "Update"
     ${EndIf}
 
   DetailPrint "Updated $INSTDIR\murmure.exe"
+
+  ; Shortcuts may point at a murmure.ico next to the exe; keep it in step
+  ; with the exe's icon, then make the shell drop its cached icons so the
+  ; taskbar and Start menu show the new one.
+  ${If} ${FileExists} "$INSTDIR\murmure.ico"
+    File "/oname=murmure.ico" "..\icons\icon.ico"
+  ${EndIf}
+  nsExec::Exec '"$SYSDIR\ie4uinit.exe" -show'
+  Pop $0
+
   Exec '"$INSTDIR\murmure.exe"'
 SectionEnd
