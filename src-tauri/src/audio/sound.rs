@@ -39,7 +39,79 @@ impl Sound {
 
 enum SoundRequest {
     Play(Sound, f32),
+    PlayCue(&'static [u8], f32),
     Prewarm,
+}
+
+// Studio cues: spoken clips (24 kHz mono WAV) compiled into the exe so a
+// plain exe swap carries them. One plays before the mic opens; "that's a
+// wrap" now and then replaces the stop sound.
+const CUES: [(&[u8], Duration); 3] = [
+    (include_bytes!("../../assets/cues/live.wav"), Duration::from_millis(4410)),
+    (include_bytes!("../../assets/cues/rolling.wav"), Duration::from_millis(2350)),
+    (include_bytes!("../../assets/cues/silence.wav"), Duration::from_millis(3680)),
+];
+const WRAP: &[u8] = include_bytes!("../../assets/cues/wrap.wav");
+// Roughly one stop in five.
+const WRAP_ONE_IN: u32 = 5;
+
+static LAST_CUE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(usize::MAX);
+
+fn pseudo_random() -> u32 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.subsec_nanos() ^ (d.as_secs() as u32).wrapping_mul(2654435761))
+        .unwrap_or(0)
+}
+
+// The clips peak near full scale, so they never get the beeps' boost.
+fn cue_gain(percent: u8) -> f32 {
+    let percent = percent.clamp(MIN_SOUND_VOLUME_PERCENT, MAX_SOUND_VOLUME_PERCENT);
+    (f32::from(percent) / 100.0).sqrt()
+}
+
+/// With studio cues on, plays a random cue (never the same one twice in a
+/// row) and blocks until it has finished, so the mic never hears it.
+/// Returns whether a cue played, in which case the start beep is skipped.
+pub fn play_start_cue_blocking(app: &AppHandle) -> bool {
+    let settings = crate::settings::load_settings(app);
+    if !settings.sound_enabled || !settings.studio_cues {
+        return false;
+    }
+    let Some(manager) = app.try_state::<SoundManager>() else {
+        return false;
+    };
+    let last = LAST_CUE.load(std::sync::atomic::Ordering::Relaxed);
+    let mut index = pseudo_random() as usize % CUES.len();
+    if index == last {
+        index = (index + 1) % CUES.len();
+    }
+    LAST_CUE.store(index, std::sync::atomic::Ordering::Relaxed);
+    let (bytes, length) = CUES[index];
+    if manager
+        .tx
+        .send(SoundRequest::PlayCue(bytes, cue_gain(settings.sound_volume)))
+        .is_err()
+    {
+        return false;
+    }
+    // Covers the output warm-up on a cold stream plus a short beat after.
+    thread::sleep(length + STREAM_WARMUP_DURATION + Duration::from_millis(150));
+    true
+}
+
+/// The stop sound, or now and then "that's a wrap" when studio cues are on.
+pub fn play_stop_sound(app: &AppHandle) {
+    let settings = crate::settings::load_settings(app);
+    if settings.sound_enabled && settings.studio_cues && pseudo_random() % WRAP_ONE_IN == 0 {
+        if let Some(manager) = app.try_state::<SoundManager>() {
+            let _ = manager
+                .tx
+                .send(SoundRequest::PlayCue(WRAP, cue_gain(settings.sound_volume)));
+            return;
+        }
+    }
+    play_sound(app, Sound::StopRecording);
 }
 
 pub struct SoundManager {
@@ -133,6 +205,17 @@ pub fn init_sound_system(app: &AppHandle) {
                         thread::sleep(STREAM_WARMUP_DURATION);
                     }
 
+                    if let SoundRequest::PlayCue(bytes, gain) = request {
+                        match rodio::Decoder::new(std::io::Cursor::new(bytes)) {
+                            Ok(source) => {
+                                let sink = rodio::Player::connect_new(sh.mixer());
+                                sink.append(source.amplify(gain));
+                                sink.detach();
+                            }
+                            Err(_) => error!("Failed to decode studio cue"),
+                        }
+                        continue;
+                    }
                     let SoundRequest::Play(sound, gain) = request else {
                         continue;
                     };
@@ -191,6 +274,24 @@ pub fn prewarm(app: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn studio_cues_decode_and_match_their_lengths() {
+        use rodio::Source;
+        for (bytes, length) in CUES {
+            let source = rodio::Decoder::new(std::io::Cursor::new(bytes)).expect("cue decodes");
+            let measured = source.total_duration().expect("wav has a length");
+            let diff = measured.as_millis() as i64 - length.as_millis() as i64;
+            assert!(diff.abs() < 20, "cue length off by {} ms", diff);
+        }
+        assert!(rodio::Decoder::new(std::io::Cursor::new(WRAP)).is_ok());
+    }
+
+    #[test]
+    fn cue_gain_never_boosts() {
+        assert!(cue_gain(100) <= 1.0);
+        assert!(cue_gain(10) > 0.0);
+    }
 
     #[test]
     fn default_percent_gives_the_requested_boost() {

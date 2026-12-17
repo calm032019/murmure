@@ -57,7 +57,11 @@ fn internal_record_audio(app: &AppHandle, my_gen: u64) {
     overlay::begin_overlay_session(app);
     crate::audio::sound::prewarm(app);
 
-    match start_new_recorder(app, true, my_gen) {
+    // A studio cue stands in for the start beep and finishes before the mic
+    // opens. A stop during the cue supersedes this start (see below).
+    let cue_played = crate::audio::sound::play_start_cue_blocking(app);
+
+    match start_new_recorder(app, !cue_played, my_gen) {
         Ok(sample_rate) => {
             debug!("Recording started");
             crate::overlay::tray::set_tray_recording(app);
@@ -168,7 +172,7 @@ pub fn stop_recording(app: &AppHandle) -> Option<std::path::PathBuf> {
         }
     }
 
-    crate::audio::sound::play_sound(app, crate::audio::sound::Sound::StopRecording);
+    crate::audio::sound::play_stop_sound(app);
     crate::audio::streaming::stop_streaming(&state);
 
     // Stopping the recorder drains the writer thread, so every chunk (including

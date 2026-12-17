@@ -11,6 +11,7 @@ export interface SystemSettings {
     language: string;
     sound_enabled: boolean;
     sound_volume: number;
+    studio_cues?: boolean;
     lower_output_while_recording: boolean;
     output_volume_while_recording: number;
     log_level: string;

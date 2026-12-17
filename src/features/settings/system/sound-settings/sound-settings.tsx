@@ -2,13 +2,14 @@ import { SettingsUI } from '@/components/settings-ui';
 import { Slider } from '@/components/slider';
 import { Switch } from '@/components/switch';
 import { Typography } from '@/components/typography';
-import { Music, Music2 } from 'lucide-react';
+import { Clapperboard, Music, Music2 } from 'lucide-react';
 import { useTranslation } from '@/i18n';
 import { useSoundSettingsState } from './hooks/use-sound-settings-state';
 
 export const SoundSettings = () => {
     const { t } = useTranslation();
-    const { soundEnabled, soundVolume, handleToggle, handleVolumeChange } = useSoundSettingsState();
+    const { soundEnabled, soundVolume, studioCues, handleToggle, handleVolumeChange, handleStudioCuesToggle } =
+        useSoundSettingsState();
 
     return (
         <>
@@ -45,6 +46,25 @@ export const SoundSettings = () => {
                             formatValue={(percent) => `${percent}%`}
                             className="w-[180px]"
                             data-testid="sound-volume-slider"
+                        />
+                    </SettingsUI.Item>
+                    <SettingsUI.Separator />
+                    <SettingsUI.Item>
+                        <SettingsUI.Description>
+                            <Typography.Title className="flex items-center gap-2">
+                                <Clapperboard className="w-4 h-4 text-muted-foreground" />
+                                {t('Studio cues')}
+                            </Typography.Title>
+                            <Typography.Paragraph>
+                                {t(
+                                    'A floor-manager call plays before the mic goes live, and now and then you get a "that\'s a wrap" when you stop. Start talking once the sign lights up.'
+                                )}
+                            </Typography.Paragraph>
+                        </SettingsUI.Description>
+                        <Switch
+                            checked={studioCues}
+                            onCheckedChange={handleStudioCuesToggle}
+                            data-testid="studio-cues-switch"
                         />
                     </SettingsUI.Item>
                 </>

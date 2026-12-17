@@ -67,6 +67,13 @@ pub fn set_sound_enabled(app: AppHandle, enabled: bool) -> Result<(), String> {
 }
 
 #[command]
+pub fn set_studio_cues(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut s = crate::settings::load_settings(&app);
+    s.studio_cues = enabled;
+    crate::settings::save_settings(&app, &s)
+}
+
+#[command]
 pub fn set_sound_volume(app: AppHandle, percent: u8) -> Result<(), String> {
     let mut s = crate::settings::load_settings(&app);
     s.sound_volume = percent.clamp(

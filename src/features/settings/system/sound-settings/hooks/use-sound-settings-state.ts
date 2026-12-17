@@ -7,12 +7,14 @@ import { AppSettings } from '@/features/settings/settings.types';
 export const useSoundSettingsState = () => {
     const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
     const [soundVolume, setSoundVolume] = useState<number>(50);
+    const [studioCues, setStudioCues] = useState<boolean>(false);
     const { t } = useTranslation();
     const showSaveError = () => toast.error(t('Failed to save sound setting'));
 
     useEffect(() => {
         invoke<AppSettings>('get_all_settings').then((settings) => {
             setSoundEnabled(settings.sound_enabled);
+            setStudioCues(settings.studio_cues === true);
             if (typeof settings.sound_volume === 'number') {
                 setSoundVolume(settings.sound_volume);
             }
@@ -32,5 +34,13 @@ export const useSoundSettingsState = () => {
         invoke('set_sound_volume', { percent }).catch(showSaveError);
     };
 
-    return { soundEnabled, soundVolume, handleToggle, handleVolumeChange };
+    const handleStudioCuesToggle = (checked: boolean) => {
+        setStudioCues(checked);
+        invoke('set_studio_cues', { enabled: checked }).catch(() => {
+            showSaveError();
+            setStudioCues(!checked);
+        });
+    };
+
+    return { soundEnabled, soundVolume, studioCues, handleToggle, handleVolumeChange, handleStudioCuesToggle };
 };
