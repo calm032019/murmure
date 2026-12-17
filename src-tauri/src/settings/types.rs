@@ -82,7 +82,7 @@ pub struct AppSettings {
     pub smartmic_bind_address: Option<String>, // None means auto-detect
     pub streaming_preview: bool,
     pub overlay_size: String, // "small" | "medium" | "large"
-    pub glass_style: String,  // "clear" | "frosted"
+    pub glass_style: String,  // legacy: the glass theme is gone; kept so old settings load
     pub streaming_text_width: u32,
     pub streaming_font_size: u32,
     pub streaming_max_lines: u32,

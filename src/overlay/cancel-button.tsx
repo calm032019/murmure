@@ -28,7 +28,7 @@ export const CancelButton = ({ size }: { size: OverlaySize }) => {
                 'items-center',
                 'justify-center',
                 'rounded-full',
-                'glass-pill',
+                'studio-pill',
                 'hover:brightness-150',
                 'text-neutral-200',
                 'hover:text-white',

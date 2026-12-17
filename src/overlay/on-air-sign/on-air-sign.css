@@ -93,3 +93,48 @@
         animation: none;
     }
 }
+
+/* Age. A light touch: nicotine-yellowed corners, a water stain, dust in the
+   diffuser and scuffs on the frame. Multiplied over the face, so it reads
+   most when lit and nearly vanishes when dark. Fixed, not random, so the
+   same sign looks the same every time. */
+.on-air__panel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    background:
+        /* Dust: sparse blotches from fractal noise. */
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.15 -7 0 0 0 2.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+            0 0 / 100% 100%,
+        /* A tide-mark from an old leak, lower right. */
+        radial-gradient(ellipse 22% 38% at 82% 78%, transparent 58%, rgb(150 105 45 / 0.1) 66%, rgb(150 105 45 / 0.035) 72%, transparent 80%),
+        radial-gradient(ellipse 22% 38% at 82% 78%, rgb(170 125 60 / 0.045), transparent 62%),
+        /* Yellowed, grimy corners. */
+        radial-gradient(ellipse 30% 70% at 0% 0%, rgb(120 80 30 / 0.28), transparent 70%),
+        radial-gradient(ellipse 26% 60% at 100% 0%, rgb(120 80 30 / 0.2), transparent 70%),
+        radial-gradient(ellipse 30% 70% at 0% 100%, rgb(110 75 30 / 0.24), transparent 70%),
+        radial-gradient(ellipse 34% 75% at 100% 100%, rgb(110 75 30 / 0.3), transparent 70%),
+        /* A thumb-smear across the top. */
+        linear-gradient(172deg, transparent 8%, rgb(130 95 50 / 0.1) 14%, transparent 22%);
+    opacity: 0.9;
+}
+
+.on-air:not(.on-air--lit) .on-air__panel::after {
+    opacity: 0.35;
+}
+
+/* Frame wear: a few light scuffs and a rubbed-bare corner. */
+.on-air::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+        linear-gradient(103deg, transparent 12%, rgb(255 240 220 / 0.07) 12.6%, transparent 13.4%),
+        linear-gradient(97deg, transparent 71%, rgb(255 240 220 / 0.05) 71.4%, transparent 72%),
+        linear-gradient(8deg, transparent 88%, rgb(255 240 220 / 0.05) 88.5%, transparent 89.5%),
+        radial-gradient(ellipse 10% 26% at 100% 100%, rgb(120 110 100 / 0.22), transparent 70%);
+}

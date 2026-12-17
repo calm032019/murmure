@@ -17,7 +17,7 @@
                 "height": 768,
                 "minWidth": 890,
                 "minHeight": 720,
-                "transparent": true,
+                "backgroundColor": "#0e0d0c",
                 "theme": "Dark"
             }
         ],

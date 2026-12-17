@@ -89,17 +89,9 @@ pub fn setup_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let idle_image = Image::from_bytes(include_bytes!("../../icons/tray-template.png"))?.to_owned();
     #[cfg(target_os = "linux")]
     let idle_image = Image::from_bytes(include_bytes!("../../icons/tray-white.png"))?.to_owned();
+    // Windows: the ON AIR light box, switched off while idle.
     #[cfg(not(any(target_os = "macos", target_os = "linux")))]
-    let idle_image = {
-        let default_icon = app
-            .default_window_icon()
-            .ok_or("default_window_icon unavailable for tray idle")?;
-        Image::new_owned(
-            default_icon.rgba().to_vec(),
-            default_icon.width(),
-            default_icon.height(),
-        )
-    };
+    let idle_image = Image::from_bytes(include_bytes!("../../icons/tray-idle.png"))?.to_owned();
 
     let builder = TrayIconBuilder::new()
         .tooltip("Murmure")

@@ -69,7 +69,7 @@ export const ResultPanel = ({
                 'relative',
                 'overflow-hidden',
                 'rounded-2xl',
-                'glass-pill',
+                'studio-pill',
                 'px-2.5',
                 'pt-1.5',
                 'pb-2'
@@ -101,7 +101,7 @@ export const ResultPanel = ({
                     'items-center',
                     'justify-center',
                     'rounded-full',
-                    'glass-pill',
+                    'studio-pill',
                     'text-neutral-200',
                     'transition-all',
                     'duration-150',

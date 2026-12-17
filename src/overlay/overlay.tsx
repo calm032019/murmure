@@ -2,7 +2,7 @@ import { useLLMState } from '@/features/home/audio-visualizer/hooks/use-llm-stat
 import { useStreamingState } from './streaming-text/use-streaming-state';
 import { StreamingText } from './streaming-text/streaming-text';
 import clsx from 'clsx';
-import { VISUALIZER_CONFIG } from './visualizer-config';
+import { SIGN_HEIGHT, VISUALIZER_CONFIG } from './visualizer-config';
 import { useOverlayConfig } from './use-overlay-config';
 import { useOverlayError } from './use-overlay-error';
 import { useModeFlash } from './mode-flash/hooks/use-mode-flash';
@@ -15,11 +15,13 @@ import { useTransformProcessing } from './use-transform-processing';
 import { ResultPanel } from './result-panel/result-panel';
 import { OnAirSign } from './on-air-sign/on-air-sign';
 import { useOnAir } from './on-air-sign/use-on-air';
+import { useSignAnchor } from './use-sign-anchor';
 import { useResultPanel } from './result-panel/hooks/use-result-panel';
 
 export const Overlay = () => {
     const { overlaySize, overlayPosition, streamingTextSettings, resultPanelDurationSecs } = useOverlayConfig();
     const onAir = useOnAir();
+    const anchor = useSignAnchor(overlayPosition === 'top' ? 'top' : 'bottom');
     const resultPanel = useResultPanel(resultPanelDurationSecs, overlayPosition !== undefined);
     const error = useOverlayError();
     const { frozenSegments, provisional, hasStreamingText } = useStreamingState();
@@ -46,7 +48,7 @@ export const Overlay = () => {
                         'h-9',
                         'px-3',
                         'rounded-full',
-                        'glass-pill',
+                        'studio-pill',
                         'animate-in',
                         'fade-in',
                         'zoom-in',
@@ -91,9 +93,10 @@ export const Overlay = () => {
                 >
                     <OnAirSign lit={onAir} isProcessing={isProcessing || isTransformProcessing} />
                 </div>
-                {/* Sized to the sign so the button sits on its corner. */}
+                {/* Sized to the sign so the button sits on its corner. Hidden while the
+                    sign is idle in always-on mode: there is nothing to cancel. */}
                 <div className="pointer-events-none absolute inset-0">
-                    <CancelButton size={overlaySize} />
+                    {(onAir || isProcessing || isTransformProcessing) && <CancelButton size={overlaySize} />}
                 </div>
             </div>
         );
@@ -108,7 +111,7 @@ export const Overlay = () => {
                             'truncate',
                             'text-center',
                             'rounded-full',
-                            'glass-pill',
+                            'studio-pill',
                             'px-2',
                             'py-1',
                             'text-[10px]',
@@ -124,7 +127,7 @@ export const Overlay = () => {
             }
             if (hasStreamingText) {
                 return (
-                    <div data-interactive className={clsx('w-fit', 'rounded-2xl', 'glass-pill')}>
+                    <div data-interactive className={clsx('w-fit', 'rounded-2xl', 'studio-pill')}>
                         <StreamingText
                             frozenSegments={frozenSegments}
                             provisional={provisional}
@@ -139,12 +142,12 @@ export const Overlay = () => {
         })();
 
         const topBlock = textBlock != null && (
-            <div className={clsx(overlayPosition === 'bottom' ? 'mb-0.5' : 'mt-0.5')}>{textBlock}</div>
+            <div className={clsx(anchor === 'bottom' ? 'mb-1' : 'mt-1')}>{textBlock}</div>
         );
 
         return (
             <div className="flex flex-col items-center w-full">
-                {overlayPosition === 'bottom' ? (
+                {anchor === 'bottom' ? (
                     <>
                         {topBlock}
                         {visualizer}
@@ -161,9 +164,15 @@ export const Overlay = () => {
 
     if (overlayPosition === undefined) return null;
 
+    // Pin the sign's edge so its centre lands on the window's centre, which
+    // is the point that gets dragged around and saved.
+    const signHalf = SIGN_HEIGHT[overlaySize] / 2;
+    const pin = `calc(50vh - ${signHalf}px)`;
+
     return (
         <div
             ref={setRoot}
+            style={anchor === 'bottom' ? { paddingBottom: pin } : { paddingTop: pin }}
             className={clsx(
                 'w-full',
                 'h-screen',
@@ -173,7 +182,7 @@ export const Overlay = () => {
                 'flex',
                 'flex-col',
                 'items-center',
-                overlayPosition === 'bottom' ? 'justify-end pb-3' : 'justify-start pt-3'
+                anchor === 'bottom' ? 'justify-end' : 'justify-start'
             )}
         >
             {renderContent()}

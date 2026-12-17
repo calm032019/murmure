@@ -6,3 +6,6 @@ export const VISUALIZER_CONFIG: Record<OverlaySize, { className: string }> = {
     medium: { className: 'w-[124px] h-[46px]' },
     large: { className: 'w-[168px] h-[62px]' },
 };
+
+// Pixel heights matching the classes above; the overlay centres on these.
+export const SIGN_HEIGHT: Record<OverlaySize, number> = { small: 36, medium: 46, large: 62 };

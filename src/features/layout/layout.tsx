@@ -11,14 +11,12 @@ import { ToastEventListener } from './listeners/toast-event-listener';
 import { ConfigImportedListener } from './listeners/config-imported-listener';
 import { WaylandListener } from './listeners/wayland-listener';
 import { TrayMenuI18nListener } from './listeners/tray-menu-i18n-listener';
-import { AmbientBackdrop } from './ambient-backdrop/ambient-backdrop';
-import { useGlassStyle } from '@/components/hooks/use-glass-style';
+import { StudioBackdrop } from './studio-backdrop/studio-backdrop';
 
 export const Layout = () => {
-    useGlassStyle();
     return (
         <SidebarProvider open={true} onOpenChange={() => {}} className="bg-transparent dark">
-            <AmbientBackdrop />
+            <StudioBackdrop />
             <AccessibilityListener />
             <RecordingErrorListener />
             <LlmErrorListener />
@@ -29,7 +27,7 @@ export const Layout = () => {
             <TrayMenuI18nListener />
             <AppSidebar />
             <SidebarInset
-                className={clsx('bg-transparent', 'text-white', 'pr-8', 'pt-8', 'flex', 'items-center', 'pl-[17.2rem]')}
+                className={clsx('bg-transparent', 'text-foreground', 'pr-8', 'pt-8', 'flex', 'items-center', 'pl-[17.2rem]')}
             >
                 <div className="relative max-w-[800px] w-full pb-12" data-testid="murmure-content">
                     <Outlet />

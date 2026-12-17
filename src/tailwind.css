@@ -80,72 +80,78 @@
     --sidebar-ring: oklch(0.707 0.022 261.325);
 }
 
-/* Liquid glass: every surface is a translucent tint over the window's
-   acrylic backdrop; depth comes from the glass material below, not opacity. */
+/* Studio: a dark sound stage. Black drapes and concrete for surfaces, a warm
+   tungsten work light for accents, and the lit ON AIR face (cream on black)
+   for primary actions. Everything is opaque; nothing shows through. */
 .dark {
     color-scheme: dark;
-    --background: rgb(9 12 20 / 0.5); /* window canvas tint, painted once on body */
-    --foreground: oklch(0.975 0.002 260);
-    --card: rgb(255 255 255 / 0.06);
-    --card-foreground: oklch(0.975 0.002 260);
-    --surface: rgb(255 255 255 / 0.055);
-    --surface-border: rgb(255 255 255 / 0.11);
-    --surface-header: rgb(255 255 255 / 0.035);
-    --field: rgb(0 0 0 / 0.24);
-    --popover: rgb(22 26 38 / 0.72);
-    --popover-foreground: oklch(0.975 0.002 260);
-    --primary: rgb(255 255 255 / 0.9);
-    --primary-foreground: oklch(0.2 0.02 260);
-    --secondary: rgb(255 255 255 / 0.08);
-    --secondary-foreground: oklch(0.975 0.002 260);
-    --muted: rgb(255 255 255 / 0.06);
-    --muted-foreground: rgb(225 232 245 / 0.62);
-    --accent: rgb(255 255 255 / 0.1);
-    --accent-foreground: oklch(0.975 0.002 260);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: rgb(255 255 255 / 0.1);
-    --input: rgb(255 255 255 / 0.14);
-    --ring: rgb(125 211 252 / 0.6);
-    --glass-rim: rgb(255 255 255 / 0.2);
-    --glass-sheen: linear-gradient(
-        150deg,
-        rgb(255 255 255 / 0.1) 0%,
-        rgb(255 255 255 / 0.025) 35%,
-        rgb(255 255 255 / 0) 60%,
-        rgb(255 255 255 / 0.04) 100%
-    );
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: rgb(255 255 255 / 0.035);
-    --sidebar-foreground: oklch(0.975 0.002 260);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.975 0.002 260);
-    --sidebar-accent: rgb(255 255 255 / 0.1);
-    --sidebar-accent-foreground: oklch(0.975 0.002 260);
-    --sidebar-border: rgb(255 255 255 / 0.09);
-    --sidebar-ring: rgb(125 211 252 / 0.6);
+    --radius: 0.5rem;
+    --background: #0e0d0c;
+    --foreground: #efe6d8;
+    --card: #161412;
+    --card-foreground: #efe6d8;
+    --surface: #161412;
+    --surface-border: #2b2621;
+    --surface-header: #1b1815;
+    --field: #0b0a09;
+    --popover: #1a1714;
+    --popover-foreground: #efe6d8;
+    --primary: #efe4d1;
+    --primary-foreground: #1a120b;
+    --secondary: #221e1a;
+    --secondary-foreground: #efe6d8;
+    --muted: #1d1a17;
+    --muted-foreground: #9b8f80;
+    --accent: #2a251f;
+    --accent-foreground: #efe6d8;
+    --destructive: #e3161b;
+    --border: #2b2621;
+    --input: #3a332c;
+    --ring: rgb(224 162 78 / 0.6);
+    --chart-1: #e0a24e;
+    --chart-2: #b9825a;
+    --chart-3: #e3161b;
+    --chart-4: #efe4d1;
+    --chart-5: #7d7268;
+    --sidebar: #111010;
+    --sidebar-foreground: #efe6d8;
+    --sidebar-primary: #e0a24e;
+    --sidebar-primary-foreground: #1a120b;
+    --sidebar-accent: #221e1a;
+    --sidebar-accent-foreground: #efe6d8;
+    --sidebar-border: #221f1b;
+    --sidebar-ring: rgb(224 162 78 / 0.6);
 }
 
-/* Clear glass: Windows no longer blurs the desktop behind the window, so the
-   canvas dims it more and panels lean on their rims instead of their fill. */
-.dark[data-glass='clear'],
-[data-glass='clear'] .dark {
-    --background: rgb(7 9 15 / 0.66);
-    --surface: rgb(255 255 255 / 0.04);
-    --surface-header: rgb(255 255 255 / 0.025);
-    --card: rgb(255 255 255 / 0.045);
-    --sidebar: rgb(255 255 255 / 0.025);
-    --surface-border: rgb(255 255 255 / 0.14);
-    --glass-rim: rgb(255 255 255 / 0.28);
-    --glass-blur: 1.5px;
-}
-
-/* The overlay page has no .dark class; its text panels read this directly. */
-[data-glass='clear'] {
-    --pill-tint: rgb(12 16 26 / 0.5);
+/* The accent hues the components use are re-cast for the studio: the sky and
+   blue accents become tungsten amber, and violet (AI modes) becomes the
+   walnut of a director's chair. */
+@theme {
+    --color-sky-50: #fdf7ec;
+    --color-sky-100: #f9ead0;
+    --color-sky-200: #f2d4a2;
+    --color-sky-300: #e9bb73;
+    --color-sky-400: #e0a24e;
+    --color-sky-500: #cc8838;
+    --color-sky-600: #a96b2a;
+    --color-sky-700: #855224;
+    --color-sky-800: #5f3b1c;
+    --color-sky-900: #3f2814;
+    --color-sky-950: #24170c;
+    --color-cyan-300: #e9bb73;
+    --color-cyan-400: #e0a24e;
+    --color-cyan-500: #cc8838;
+    --color-cyan-700: #855224;
+    --color-blue-400: #e0a24e;
+    --color-blue-500: #cc8838;
+    --color-blue-600: #a96b2a;
+    --color-violet-300: #d6a77f;
+    --color-violet-400: #b9825a;
+    --color-violet-500: #96633e;
+    --color-violet-600: #7a4c2e;
+    --color-violet-700: #5f3a23;
+    --color-violet-800: #472b1a;
+    --color-violet-900: #2f1d12;
 }
 
 @layer base {
@@ -165,62 +171,55 @@
     .dark ::-webkit-scrollbar-thumb {
         border: 3px solid transparent;
         border-radius: 999px;
-        background: rgb(255 255 255 / 0.18) padding-box;
+        background: rgb(239 228 209 / 0.16) padding-box;
     }
     .dark ::-webkit-scrollbar-thumb:hover {
-        background: rgb(255 255 255 / 0.3) padding-box;
+        background: rgb(239 228 209 / 0.3) padding-box;
     }
 }
 
-/* Glass material. Panels sit in the page; "strong" glass floats above it
-   (menus, dialogs) and needs more blur and opacity to stay readable. */
-@utility glass {
-    background-image: var(--glass-sheen);
-    backdrop-filter: blur(var(--glass-blur, 24px)) saturate(170%);
+/* Studio materials. Panels are black canvas under a work light: a faint
+   warm highlight along the top edge and a hard shadow below. */
+@utility studio-panel {
+    background-image: linear-gradient(180deg, rgb(255 236 205 / 0.035), rgb(255 236 205 / 0) 40%);
     box-shadow:
-        inset 0 1px 0 var(--glass-rim),
-        inset 0 -1px 0 rgb(0 0 0 / 0.2),
-        0 12px 32px -14px rgb(0 0 0 / 0.55);
+        inset 0 1px 0 rgb(255 236 205 / 0.06),
+        0 10px 24px -14px rgb(0 0 0 / 0.8);
 }
 
-@utility glass-strong {
-    background-image: var(--glass-sheen);
-    backdrop-filter: blur(36px) saturate(180%);
+@utility studio-raised {
+    background-image: linear-gradient(180deg, rgb(255 236 205 / 0.05), rgb(255 236 205 / 0) 50%);
     box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.24),
-        inset 0 -1px 0 rgb(0 0 0 / 0.25),
-        0 24px 60px -18px rgb(0 0 0 / 0.7);
+        inset 0 1px 0 rgb(255 236 205 / 0.08),
+        0 24px 60px -18px rgb(0 0 0 / 0.9);
 }
 
-/* Selected nav item / segmented control: a raised glass capsule. */
-@utility glass-capsule {
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.07));
+/* Selected nav item / segmented control: a raised plate with an amber
+   tally light down its left edge. */
+@utility studio-capsule {
+    background: linear-gradient(180deg, #2a251f, #221e1a);
     box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.28),
-        inset 0 0 0 1px rgb(255 255 255 / 0.08),
-        0 6px 16px -8px rgb(0 0 0 / 0.6);
+        inset 3px 0 0 #e0a24e,
+        inset 0 1px 0 rgb(255 236 205 / 0.08),
+        0 6px 16px -8px rgb(0 0 0 / 0.8);
 }
 
-/* Overlay glass. The overlay window floats over arbitrary apps with no
-   blur behind it, so it carries its own tint and a bright rim for contrast. */
-@utility glass-pill {
-    background:
-        linear-gradient(160deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.04) 45%, rgb(255 255 255 / 0.08) 100%),
-        var(--pill-tint, rgb(14 18 28 / 0.72));
-    border: 1px solid rgb(255 255 255 / 0.22);
+/* Overlay panels float over arbitrary apps, so they are solid and heavy. */
+@utility studio-pill {
+    background: linear-gradient(180deg, #1c1916, #121110);
+    border: 1px solid #3a332c;
+    color: #efe6d8;
     box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.35),
-        inset 0 -1px 2px rgb(0 0 0 / 0.35),
-        0 8px 22px -6px rgb(0 0 0 / 0.55);
+        inset 0 1px 0 rgb(255 236 205 / 0.08),
+        0 8px 22px -6px rgb(0 0 0 / 0.7);
 }
 
 @layer components {
-    /* Token surfaces become glass panels without touching every component. */
     .dark :is(.bg-surface, .bg-card) {
-        @apply glass;
+        @apply studio-panel;
     }
     .dark :is(.bg-popover, [role='dialog']) {
-        @apply glass-strong;
+        @apply studio-raised;
     }
 }
 

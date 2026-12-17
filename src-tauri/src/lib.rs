@@ -1,6 +1,5 @@
 #![allow(clippy::module_inception)]
 
-mod appearance;
 mod audio;
 pub mod cli;
 mod clipboard;
@@ -333,7 +332,6 @@ pub fn run() {
 
             setup_tray(app.handle())?;
 
-            appearance::apply_glass_style(app.handle(), &s.glass_style);
             overlay::overlay::warmup_overlay(app.handle());
             if s.overlay_mode.as_str() == "always" {
                 overlay::overlay::show_recording_overlay(app.handle());
@@ -499,7 +497,6 @@ pub fn run() {
             set_result_panel_duration,
             set_overlay_input_region,
             start_overlay_drag,
-            set_glass_style,
             reset_overlay_custom_position,
             flash_text_in_overlay,
             hide_overlay_if_idle,

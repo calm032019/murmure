@@ -39,7 +39,12 @@ pub struct FinalResultPayload {
 static PENDING_RESULT: Mutex<Option<FinalResultPayload>> = Mutex::new(None);
 static RESULT_PANEL_GENERATION: AtomicU64 = AtomicU64::new(0);
 
-const OVERLAY_HEIGHT: f64 = 200.0;
+// The sign sits at the vertical centre of the window, with room above and
+// below for the text panels, which open towards the middle of the screen.
+// The window is click-through outside its visible parts.
+const OVERLAY_HEIGHT: f64 = 360.0;
+// Roughly half the sign's height plus its margin, for default placement.
+const OVERLAY_SIGN_HALF: f64 = 40.0;
 const OVERLAY_WIDTH: f64 = 350.0;
 const OVERLAY_TOP_OFFSET_PCT: f64 = 0.05;
 const OVERLAY_BOTTOM_OFFSET_PCT: f64 = 0.05;
@@ -262,10 +267,11 @@ fn calculate_overlay_geometry(app_handle: &AppHandle) -> Option<(i32, i32, u32, 
         }
 
         let x = work_x + (work_w - overlay_w) / 2.0;
-        let y = match s.overlay_position.as_str() {
-            "top" => work_y + work_h * OVERLAY_TOP_OFFSET_PCT,
-            _ => work_y + work_h * (1.0 - OVERLAY_BOTTOM_OFFSET_PCT) - overlay_h,
+        let sign_center = match s.overlay_position.as_str() {
+            "top" => work_y + work_h * OVERLAY_TOP_OFFSET_PCT + OVERLAY_SIGN_HALF * scale,
+            _ => work_y + work_h * (1.0 - OVERLAY_BOTTOM_OFFSET_PCT) - OVERLAY_SIGN_HALF * scale,
         };
+        let y = sign_center - overlay_h / 2.0;
         return Some((x as i32, y as i32, w, h));
     }
     None
@@ -299,6 +305,7 @@ pub fn create_recording_overlay(app_handle: &AppHandle) {
     .build();
     match res {
         Ok(window) => {
+            crate::overlay::keep_on_top::start(window.clone());
             let _ =
                 window.set_position(tauri::Position::Physical(tauri::PhysicalPosition { x, y }));
             let _ = window.set_size(tauri::Size::Physical(tauri::PhysicalSize {

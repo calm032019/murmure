@@ -1,4 +1,3 @@
-pub mod appearance;
 pub mod clipboard;
 pub mod dictionary;
 pub mod formatting_rules;
@@ -16,7 +15,6 @@ pub mod settings;
 pub mod shortcuts;
 pub mod stats;
 
-pub use appearance::*;
 pub use clipboard::*;
 pub use dictionary::*;
 pub use formatting_rules::*;
